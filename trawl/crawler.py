@@ -82,12 +82,27 @@ class Scout:
 
                     pages_done += 1
                     label = f"[{pages_done}/{self.cfg.max_pages}]"
-                    try:
-                        page.goto(url, wait_until="domcontentloaded")
-                        settle(page)
-                        data = page.evaluate(EXTRACT_JS)
-                    except Exception as exc:
-                        self.log(f"{label} failed  {url}  ({type(exc).__name__})")
+                    data = None
+                    for attempt in (1, 2):
+                        try:
+                            page.goto(url, wait_until="domcontentloaded")
+                            settle(page)
+                            data = page.evaluate(EXTRACT_JS)
+                            empty = (
+                                not data["page"]["title"].strip()
+                                and not data["images"]
+                                and len(data["links"]) < 3
+                            )
+                            if empty and attempt == 1:
+                                raise RuntimeError("empty render")
+                            break
+                        except Exception as exc:
+                            data = None
+                            if attempt == 1:
+                                time.sleep(1.5)
+                            else:
+                                self.log(f"{label} failed  {url}  ({type(exc).__name__})")
+                    if data is None:
                         continue
 
                     new_items, follow = self._build(url, data, page, context, depth)
@@ -154,6 +169,7 @@ class Scout:
 
         # 2) Images -> each one links to its own component / detail page when possible.
         image_links: set[str] = set()
+        seen_cards: set[tuple[str, str]] = set()
         for img in data.get("images", [])[:24]:
             img_url = img.get("url")
             if not img_url or img_url in seen:
@@ -161,10 +177,18 @@ class Scout:
             seen.add(img_url)
             link = img.get("link") or page_url
             image_links.add(normalize(link))
+            # One card can expose several image URLs (thumb + hover). Keep the first.
+            label = (
+                img.get("alt") or img.get("context", "")[:90] or info.get("title") or ""
+            ).strip()[:140]
+            card_key = (normalize(link), label.lower())
+            if label and card_key in seen_cards:
+                continue
+            seen_cards.add(card_key)
             cand = Candidate(
                 kind="image",
                 url=link,
-                title=(img.get("alt") or img.get("context", "")[:90] or info.get("title") or "").strip()[:140],
+                title=label,
                 context=img.get("context", ""),
                 image_url=img_url,
                 source_page=page_url,

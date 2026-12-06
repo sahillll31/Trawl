@@ -103,11 +103,20 @@ def settle(page) -> None:
     page.wait_for_timeout(300)
 
 
+def _to_rgb(img: Image.Image) -> Image.Image:
+    """Flatten transparency onto the dark UI background instead of warning."""
+    if img.mode in ("RGBA", "LA", "P"):
+        img = img.convert("RGBA")
+        bg = Image.new("RGB", img.size, (13, 15, 18))
+        bg.paste(img, mask=img.split()[-1])
+        return bg
+    return img.convert("RGB")
+
+
 def save_screenshot(page, dest: Path, full_page: bool = False) -> tuple[int, int] | None:
     try:
         png = page.screenshot(full_page=full_page, type="png")
-        img = Image.open(io.BytesIO(png)).convert("RGB")
-        img = _shrink(img, max_w=900)
+        img = _shrink(_to_rgb(Image.open(io.BytesIO(png))), max_w=900)
         dest.parent.mkdir(parents=True, exist_ok=True)
         img.save(dest, "JPEG", quality=78)
         return img.size
@@ -128,7 +137,7 @@ def fetch_image(ctx, url: str, dest: Path, max_side: int = 640) -> tuple[int, in
         if len(body) < 1200:
             return None
         img = Image.open(io.BytesIO(body))
-        img = img.convert("RGB")
+        img = _to_rgb(img)
         if img.width < 90 or img.height < 90:
             return None
         img = _shrink(img, max_w=max_side)

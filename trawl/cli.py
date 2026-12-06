@@ -21,6 +21,7 @@ def build_parser() -> argparse.ArgumentParser:
   trawl -u https://dribbble.com/tags/dashboard -w "dark analytics dashboard with charts"
   trawl -u https://www.awwwards.com/websites/portfolio/ -w "editorial portfolio, big type, grid" --depth 1
   trawl -u https://news.ycombinator.com -w "python tooling" --no-ai
+  trawl web                     # browser UI on http://127.0.0.1:8000
 """,
     )
     p.add_argument("-u", "--url", action="append", default=[], help="seed URL (repeatable)")
@@ -53,6 +54,13 @@ def main(argv: list[str] | None = None) -> int:
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
+
+    args_list = list(sys.argv[1:] if argv is None else argv)
+    if args_list[:1] == ["web"]:
+        from .web import serve
+
+        return serve(args_list[1:])
+
     load_dotenv(Path.cwd() / ".env")
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")
     args = build_parser().parse_args(argv)

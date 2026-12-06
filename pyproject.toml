@@ -4,17 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trawl"
-version = "0.1.0"
+version = "0.2.0"
 description = "Crawl a website and surface the UI/UX pieces that match what you describe."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "playwright>=1.48",
     "pillow>=10.4",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
 ]
 
 [project.scripts]
 trawl = "trawl.cli:main"
 
-[tool.setuptools]
-packages = ["trawl"]
+[tool.setuptools.packages.find]
+include = ["trawl*"]
+
+[tool.setuptools.package-data]
+trawl = ["webapp/*"]

@@ -1,0 +1,12 @@
+.git
+.env
+runs
+out
+out-*
+__pycache__
+*.pyc
+.venv
+venv
+docs
+build
+dist

@@ -1,0 +1,18 @@
+services:
+  trawl:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TRAWL_RUNS: /data/runs
+    volumes:
+      - trawl-runs:/data/runs
+    # Chromium needs shared memory; the default 64MB is not enough.
+    shm_size: "1gb"
+    restart: unless-stopped
+
+volumes:
+  trawl-runs:

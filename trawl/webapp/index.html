@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>trawl — find the interface you can picture</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand"><span class="glyph"></span><span class="word">trawl</span></div>
+    <button class="new" id="new-hunt" type="button"><span>+</span> New hunt</button>
+    <div class="rail-block">
+      <div class="rail-label">Recent</div>
+      <div id="recent" class="recent"><p class="rail-empty">No runs yet.</p></div>
+    </div>
+    <div class="rail-foot">
+      <div class="mode" id="mode"><span class="dot"></span><span id="mode-text">checking…</span></div>
+      <a class="gh" href="https://github.com/sahillll31/Trawl" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="hero">
+      <h1>Find the interface<br>you can <span class="mark">picture</span>.</h1>
+      <p class="lede">Give trawl a site and a description. It crawls the pages, scores every screen it finds, and hands back direct links — not just the page it was hiding on.</p>
+    </header>
+
+    <form id="hunt" class="composer" autocomplete="off">
+      <div class="fields">
+        <label class="field">
+          <span class="label">Sites <em>one per line</em></span>
+          <textarea id="urls" rows="2" spellcheck="false" placeholder="https://mobbin.com/browse/web/apps&#10;https://www.siteinspire.com"></textarea>
+        </label>
+        <label class="field">
+          <span class="label">What are you hunting for?</span>
+          <textarea id="want" rows="2" placeholder="dark analytics dashboard, bento grid, subtle glow, mono labels"></textarea>
+        </label>
+      </div>
+      <div class="options">
+        <label class="opt"><span>Pages</span><input id="pages" type="number" min="1" max="100" value="20"></label>
+        <label class="opt"><span>Depth</span>
+          <select id="depth">
+            <option value="0">0 · just the page</option>
+            <option value="1" selected>1 · its links</option>
+            <option value="2">2 · deeper</option>
+          </select>
+        </label>
+        <label class="opt opt-range"><span>Min score <b id="score-out">60</b></span>
+          <input id="score" type="range" min="0" max="100" step="5" value="60">
+        </label>
+        <label class="opt opt-check"><input id="vision" type="checkbox" checked><span>Send screenshots</span></label>
+        <button class="run" type="submit" id="run-btn">Run trawl <span class="kbd">Ctrl ↵</span></button>
+      </div>
+      <p class="hint" id="hint"></p>
+    </form>
+
+    <div class="examples" id="examples">
+      <span class="examples-label">Try</span>
+      <button type="button" data-urls="https://www.siteinspire.com/" data-want="editorial portfolio, huge serif headline, asymmetric grid">Editorial portfolios</button>
+      <button type="button" data-urls="https://mobbin.com/browse/web/apps" data-want="dark analytics dashboard, charts, bento grid, subtle glow">Dark dashboards</button>
+      <button type="button" data-urls="https://www.awwwards.com/websites/ecommerce/" data-want="minimal checkout, big product imagery, sticky order summary">Checkout flows</button>
+    </div>
+
+    <section id="runview" class="runview" hidden>
+      <div class="run-head">
+        <div>
+          <div class="run-state" id="run-state">Queued</div>
+          <div class="run-want" id="run-want"></div>
+        </div>
+        <div class="run-stats"><span id="run-time">0s</span> · <span id="run-count">starting</span></div>
+      </div>
+      <div class="bar"><i id="bar"></i></div>
+      <pre class="log" id="log"></pre>
+    </section>
+
+    <section id="results" class="results" hidden>
+      <div class="toolbar">
+        <input id="q" type="search" placeholder="Filter by title, reason, tag…   ( / )">
+        <div class="toolbar-right">
+          <span id="count" class="count"></span>
+          <a id="report-link" class="ghost" href="#" target="_blank" rel="noopener">Static report ↗</a>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="empty" hidden></div>
+    </section>
+  </main>
+</div>
+<div id="toast" class="toast" hidden></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

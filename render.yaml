@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: trawl
+    runtime: docker
+    plan: starter # 512MB may OOM Chromium; bump to standard if crawls crash
+    healthCheckPath: /api/health
+    envVars:
+      - key: TRAWL_API_KEY
+        sync: false
+      - key: TRAWL_BASE_URL
+        value: https://api.openai.com/v1
+      - key: TRAWL_MODEL
+        value: gpt-4o-mini
+      - key: TRAWL_VISION
+        value: "1"
+      # Set this before making the service public.
+      - key: TRAWL_PASSWORD
+        sync: false
+      - key: TRAWL_USER
+        value: trawl
